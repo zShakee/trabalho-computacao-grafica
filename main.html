@@ -1,14 +1,24 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Stanford Bunny sobre mesa implícita</title>
-    <link rel="stylesheet" href="main.css">
+  <meta charset="utf-8">
+  <title>Stanford Bunny — Mesa implícita (WebGPU)</title>
+  <style>
+    body { margin: 0; background: #111; color: #ccc; font-family: monospace; }
+    #glcanvas {
+      display: block;
+      width: 1024px;
+      height: 768px;
+      margin: 0 auto;
+      cursor: grab;
+      touch-action: none;
+    }
+    #info { max-width: 1024px; margin: 8px auto; font-size: 12px; white-space: pre-wrap; }
+  </style>
 </head>
-
 <body>
-    <canvas id="glcanvas"></canvas>
+  <canvas id="glcanvas"></canvas>
+  <pre id="info">Carregando...</pre>
+  <script type="module" src="src/main.js"></script>
 </body>
-
-<script src="main.js" type="module"></script>
 </html>
