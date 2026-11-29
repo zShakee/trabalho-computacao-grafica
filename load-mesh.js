@@ -1,4 +1,3 @@
-// Original lesson format: vertex/triangle counts, xyzw positions, zero-based indices.
 export function parseMesh(text) {
     const data = text.trim().split(/\s+/).map(Number);
     const [nv, nt] = data;

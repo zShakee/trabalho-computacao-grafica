@@ -1,7 +1,3 @@
-// Carrega um arquivo PLY (ascii, binary_little_endian ou binary_big_endian)
-// e devolve { coords, indices } no mesmo formato de parseMesh():
-// coords em xyzw (w = 1) e indices com 3 índices por triângulo.
-
 const TYPES = {
     char: ['getInt8', 1], int8: ['getInt8', 1],
     uchar: ['getUint8', 1], uint8: ['getUint8', 1],
@@ -14,7 +10,6 @@ const TYPES = {
 };
 
 function parseHeader(bytes) {
-    // O cabeçalho é ASCII e termina em "end_header\n".
     const probe = new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.length, 8192)));
     const match = /end_header\r?\n/.exec(probe);
     if (!match || !probe.startsWith('ply')) {
@@ -48,7 +43,6 @@ export function parsePly(buffer) {
     const coords = [];
     const indices = [];
 
-    // Leitor genérico: devolve uma função read(type) que avança no corpo.
     let read;
     if (format === 'ascii') {
         const tokens = new TextDecoder().decode(bytes.subarray(headerEnd)).trim().split(/\s+/);
@@ -106,12 +100,6 @@ export async function loadPly(url) {
     return parsePly(await response.arrayBuffer());
 }
 
-/**
- * Garante que a orientação (ordem CCW) das faces aponte para fora do objeto.
- * Para cada face, compara a normal com o vetor centróide-da-malha -> centro-da-face;
- * se a soma ponderada for negativa, inverte todas as faces. Assim as normais
- * por vértice (calculadas a partir da orientação) apontam para fora.
- */
 export function orientOutward(coords, indices) {
     const n = coords.length / 4;
     const c = [0, 0, 0];

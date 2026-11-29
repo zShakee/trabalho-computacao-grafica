@@ -17,21 +17,11 @@ import {
 const CANVAS_WIDTH = 1024;
 const CANVAS_HEIGHT = 768;
 
-// Arquivo de textura do pacote 1K-JPG do ambientCG (Tiles074): apenas o "Color".
 const FLOOR_TEXTURE_URL = './Tiles074_1K-JPG_Color.jpg';
 
 const TABLE_HEIGHT = 1.6;
 const BUNNY_HEIGHT = 1.1; // altura final do Bunny na cena
 
-/* ------------------------------------------------------------------ */
-/* Texturas                                                            */
-/* ------------------------------------------------------------------ */
-
-/**
- * Cria uma textura 2D com cadeia completa de mipmaps (cada nível é reamostrado
- * pelo navegador com qualidade alta). Evita cintilação do padrão do chão ao
- * longe, onde muitos texels caem no mesmo pixel.
- */
 async function createMippedTexture(gpu, bitmap) {
     const levels = Math.floor(Math.log2(Math.max(bitmap.width, bitmap.height))) + 1;
     const texture = gpu.device.createTexture({
@@ -56,7 +46,6 @@ async function createMippedTexture(gpu, bitmap) {
     return texture;
 }
 
-/** Textura de ladrilhos gerada por código, usada só se o arquivo Tiles074 não existir. */
 async function createFallbackTileBitmap() {
     const size = 512;
     const canvas = new OffscreenCanvas(size, size);
@@ -89,13 +78,8 @@ async function loadFloorTexture(gpu) {
     return createMippedTexture(gpu, bitmap);
 }
 
-/* ------------------------------------------------------------------ */
-/* Geometrias                                                          */
-/* ------------------------------------------------------------------ */
-
-/** Chão: quadrado no plano y = 0 formado por 2 triângulos, com UVs repetidos. */
 function createFloorGeometry(halfSize = 24, repeats = 24) {
-    const y = -0.002; // 2 mm abaixo da base da mesa para evitar z-fighting
+    const y = -0.002;
     const s = halfSize;
     return {
         positions: new Float32Array([
@@ -111,7 +95,6 @@ function createFloorGeometry(halfSize = 24, repeats = 24) {
     };
 }
 
-/** Constrói a half-edge do Bunny e extrai posições/normais por vértice. */
 function createBunnyGeometry(coords, indices) {
     if (orientOutward(coords, indices)) {
         console.info('Orientação das faces do Bunny invertida para apontar para fora.');
@@ -153,10 +136,6 @@ async function loadBunnyData() {
         return loadMesh(new URL('./bunny.mesh', import.meta.url));
     }
 }
-
-/* ------------------------------------------------------------------ */
-/* Objetos da cena                                                     */
-/* ------------------------------------------------------------------ */
 
 class SceneObject {
     constructor(gpu, program, geometry, model, material, texture, sampler) {
@@ -210,7 +189,7 @@ class SceneObject {
 
 class Scene {
     constructor(gpu, bunnyData, floorTexture) {
-        // Luzes fixas no mundo (não dependem da câmera).
+        // Luzes fixas no mundo
         this.lights = [
             { position: [-4, 7, 5, 1], color: [1.0, 0.96, 0.9, 0] },
             { position: [6, 5, 3, 1], color: [0.55, 0.62, 0.8, 0] },
@@ -242,7 +221,6 @@ class Scene {
             maxAnisotropy: 8,
         });
 
-        // --- Bunny: escala + translação para ficar centralizado e apoiado no topo da mesa.
         const bunny = createBunnyGeometry(bunnyData.coords, bunnyData.indices);
         const { min, max } = bunny.bounds;
         const s = BUNNY_HEIGHT / (max[1] - min[1]);
@@ -250,7 +228,6 @@ class Scene {
         bunnyModel = multiplyMat4(createScaleMat4(s, s, s), bunnyModel);
         bunnyModel = multiplyMat4(createTranslationMat4(0, TABLE_HEIGHT, 0), bunnyModel);
 
-        // --- Mesa: malha gerada pelo marching cubes (já em coordenadas do mundo).
         const t0 = performance.now();
         const tableMesh = createTableMesh();
         console.info(`Mesa: grade ${TABLE_RESOLUTION.join('x')}, ${tableMesh.positions.length / 4} vértices, `
@@ -305,7 +282,6 @@ class Scene {
 
 class Main {
     async init() {
-        // Fundo: cor sólida; teste de profundidade ligado por padrão no wrapper.
         this.gpu = await WebGPU.createCanvas('#glcanvas', CANVAS_WIDTH, CANVAS_HEIGHT, {
             clearColor: { r: 0.68, g: 0.78, b: 0.88, a: 1 },
         });
@@ -316,7 +292,6 @@ class Main {
         ]);
         this.scene = new Scene(this.gpu, bunnyData, floorTexture);
 
-        // A roda do mouse controla a distância da câmera ao centro da cena.
         this.gpu.canvas.addEventListener('wheel', (event) => {
             event.preventDefault();
             const factor = Math.exp(event.deltaY * 0.001);
